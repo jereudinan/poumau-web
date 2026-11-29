@@ -1,0 +1,37 @@
+<button class="back-to-top" type="button" aria-label="페이지 맨 위로" title="맨 위로" hidden>
+  <span aria-hidden="true">↑</span>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.back-to-top');
+  if (button) {
+    const update = () => { button.hidden = window.scrollY < 320; };
+    window.addEventListener('scroll', update, { passive: true });
+    button.addEventListener('click', () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+    });
+    update();
+  }
+</script>
+
+<style>
+  .back-to-top {
+    position: fixed;
+    z-index: 40;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+    box-shadow: 0 4px 16px #0002;
+  }
+  .back-to-top:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  :global(body.menu-open) .back-to-top { display: none; }
+</style>
