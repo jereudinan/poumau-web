@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request }) => {
   const d = parsed.data as Record<string, unknown>;
   let result: D1Result;
   if (t.resource === 'products') {
-    result = await env.DB.prepare('INSERT INTO products(slug,name,category,thumbnail_url,image_urls,alt_text,summary,description,smartstore_url,status,is_visible,is_featured,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(d.slug,d.name,d.category,d.thumbnail_url??null,JSON.stringify(d.image_urls),d.alt_text,d.summary,d.description,d.smartstore_url??null,d.status,d.is_visible?1:0,d.is_featured?1:0,d.sort_order).run();
+    result = await env.DB.prepare('INSERT INTO products(slug,name,category,thumbnail_url,image_urls,alt_text,summary,description,brand,origin,lining,outer_material,detail_image_url,smartstore_url,status,is_visible,is_featured,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(d.slug,d.name,d.category,d.thumbnail_url??null,JSON.stringify(d.image_urls),d.alt_text,d.summary,'',d.brand??null,d.origin??null,d.lining??null,d.outer_material??null,d.detail_image_url??null,d.smartstore_url??null,d.status,d.is_visible?1:0,d.is_featured?1:0,d.sort_order).run();
   } else if (t.resource === 'news') {
     result = await env.DB.prepare('INSERT INTO news_posts(slug,title,thumbnail_url,alt_text,body,external_url,is_visible,published_at) VALUES(?,?,?,?,?,?,?,?)').bind(d.slug,d.title,d.thumbnail_url??null,d.alt_text,d.body,d.external_url??null,d.is_visible?1:0,d.published_at).run();
   } else {
@@ -50,7 +50,7 @@ export const PUT: APIRoute = async ({ request }) => {
   if (!parsed.success || !parsed.data.id) return apiError(parsed.success ? 'ID가 필요합니다.' : parsed.error.issues[0]?.message);
   const d = parsed.data as Record<string, unknown>;
   if (t.resource === 'products') {
-    await env.DB.prepare('UPDATE products SET slug=?,name=?,category=?,thumbnail_url=?,image_urls=?,alt_text=?,summary=?,description=?,smartstore_url=?,status=?,is_visible=?,is_featured=?,sort_order=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(d.slug,d.name,d.category,d.thumbnail_url??null,JSON.stringify(d.image_urls),d.alt_text,d.summary,d.description,d.smartstore_url??null,d.status,d.is_visible?1:0,d.is_featured?1:0,d.sort_order,d.id).run();
+    await env.DB.prepare('UPDATE products SET slug=?,name=?,category=?,thumbnail_url=?,image_urls=?,alt_text=?,summary=?,brand=?,origin=?,lining=?,outer_material=?,detail_image_url=?,smartstore_url=?,status=?,is_visible=?,is_featured=?,sort_order=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(d.slug,d.name,d.category,d.thumbnail_url??null,JSON.stringify(d.image_urls),d.alt_text,d.summary,d.brand??null,d.origin??null,d.lining??null,d.outer_material??null,d.detail_image_url??null,d.smartstore_url??null,d.status,d.is_visible?1:0,d.is_featured?1:0,d.sort_order,d.id).run();
   } else if (t.resource === 'news') {
     await env.DB.prepare('UPDATE news_posts SET slug=?,title=?,thumbnail_url=?,alt_text=?,body=?,external_url=?,is_visible=?,published_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(d.slug,d.title,d.thumbnail_url??null,d.alt_text,d.body,d.external_url??null,d.is_visible?1:0,d.published_at,d.id).run();
   } else {

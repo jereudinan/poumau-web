@@ -141,7 +141,7 @@ export default function AdminApp({
   }, [tab]);
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!editing || tab === "inquiries") return;
+    if (!editing || uploading || tab === "inquiries") return;
     setMessage("");
     setLoading(true);
     try {
@@ -204,24 +204,32 @@ export default function AdminApp({
     });
     await load();
   }
+  const [uploading, setUploading] = useState(false);
   async function upload(event: ChangeEvent<HTMLInputElement>, field: string) {
     const source = event.target.files?.[0];
-    if (!source || !editing) return;
+    if (!source || !editing || uploading) return;
+    setUploading(true);
+    event.target.value = "";
     setMessage("이미지를 최적화하고 있습니다…");
     try {
-      const file = await toWebp(source);
+      const file = field === "detail_image_url" ? source : await toWebp(source);
       const data = new FormData();
       data.append("file", file);
       const result = await api<{ url: string }>("/api/admin/upload", {
         method: "POST",
         body: data,
       });
-      setEditing({ ...editing, [field]: result.url });
+      setEditing(current => current && current.id === editing.id ? {
+        ...current,
+        [field]: field === "image_urls" ? [...(current.image_urls ?? []), result.url] : result.url,
+      } : current);
       setMessage("이미지를 업로드했습니다.");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "업로드하지 못했습니다.",
       );
+    } finally {
+      setUploading(false);
     }
   }
   const field = (
@@ -467,7 +475,28 @@ export default function AdminApp({
                     </div>
                   </label>
                   {field("summary", "간단 설명", "textarea", true)}
-                  {field("description", "상세 설명", "textarea", true)}
+                  {field("brand", "브랜드")}
+                  {field("origin", "원산지")}
+                  {field("lining", "안감")}
+                  {field("outer_material", "겉감")}
+                  <label className="admin-field">
+                    <span>갤러리 사진 추가</span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => upload(e, "image_urls")} />
+                  </label>
+                  {(editing.image_urls ?? []).map((url: string, index: number) => (
+                    <div key={url}>
+                      <img className="editor-preview" src={url} alt={`갤러리 사진 ${index + 1}`} />
+                      <button type="button" onClick={() => setEditing({...editing, image_urls: editing.image_urls.filter((_: string, i: number) => i !== index)})}>사진 삭제</button>
+                    </div>
+                  ))}
+                  <label className="admin-field">
+                    <span>하단 상세 이미지 (최대 10MB)</span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => upload(e, "detail_image_url")} />
+                  </label>
+                  {editing.detail_image_url && <div>
+                    <img className="editor-preview" src={editing.detail_image_url} alt="상세 이미지 미리보기" />
+                    <button type="button" onClick={() => setEditing({...editing, detail_image_url: null})}>상세 이미지 삭제</button>
+                  </div>}
                   {field("smartstore_url", "스마트스토어 URL", "url")}
                   <label className="admin-field">
                     <span>판매 상태</span>
